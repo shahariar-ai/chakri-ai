@@ -18,6 +18,7 @@ LIMITED_PATHS = (
     "/api/interview/turn",
     "/api/job-match/analyze",
     "/api/job-match/recommend",
+    "/api/eligibility/extract",
 )
 
 

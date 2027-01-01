@@ -82,3 +82,12 @@
 3. Play Console-এ অ্যাপ তৈরি, listing/privacy URL/Data Safety/Content rating পূরণ
 4. Closed testing-এ .aab আপলোড, ১২+ tester ১৪ দিন
 5. Production access আবেদন → Production release
+
+## ২০২৭-০১-০১ — "বিশ্বস্ত চাকরি কো-পাইলট" ব্রাঞ্চ (feature/trust-copilot)
+নতুন অবস্থান: "আবেদনের আগে যাচাই, টাকা দেওয়ার আগে নিশ্চিত"।
+- Backend (`backend/trust/`, `routers/trust.py`): চাকরি যাচাই (`/api/shield/analyze`, নিয়ম-ভিত্তিক, AI লাগে না, কখনো "verified" বলে না),
+  যোগ্যতা ইঞ্জিন (`/api/eligibility/check` + AI দিয়ে শর্ত বের করা `/extract`, বয়সের "শেষ সুযোগ" কাউন্টডাউনসহ),
+  বিদেশে চাকরির সেফটি চেক (`/api/overseas/check`, oep.gov.bd যাচাইয়ের গাইড)।
+- Flutter: `screens/trust/*` (৩টা স্ক্রিন), হোমে উজ্জ্বল ৩-কার্ড হিরো, ইন্টারভিউ উত্তরে মাইক (speech_to_text, bn_BD), নতুন ইন্ডিগো থিম।
+- CI: `.github/workflows/ci.yml` (pytest + flutter analyze/test), `android-release.yml` (হাতে চালালে AAB+APK বানায়)।
+- backend pytest: ১০২ pass (এর মধ্যে নতুন ১৫)। Flutter কোড sandbox-এ কম্পাইল করা যায়নি — প্রথম CI রানেই analyze/test যাচাই হবে।

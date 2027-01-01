@@ -35,7 +35,7 @@ class ChakriAiApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const seedColor = Color(0xFF0F6E5C); // গাঢ় সবুজ - বিশ্বাসযোগ্যতা ও পেশাদারিত্ব বোঝায়
+    const seedColor = Color(0xFF4F46E5); // উজ্জ্বল ইন্ডিগো — আধুনিক ও বিশ্বাসযোগ্য
 
     return MaterialApp(
       title: 'চাকরি AI',

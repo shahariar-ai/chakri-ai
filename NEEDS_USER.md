@@ -13,3 +13,9 @@
    Firebase ছাড়াই অ্যাপ চলে, শুধু notification কাজ করবে না।
 
 3. **Render URL:** Render deploy-এর পর আসল URL জানান। এখন `api_service.dart`-এ `https://chakri-ai-backend.onrender.com` অনুমান করে বসানো (বা build-এ `--dart-define=API_BASE_URL=...`)।
+
+## টেস্টিংয়ে (৫–৬ জানুয়ারি) পাঠাতে আপনার দিকের বাকি কাজ
+1. Neon (ফ্রি Postgres, Singapore) বানিয়ে connection string Render-এ `DATABASE_URL` দিন; Render web service-এ `ANTHROPIC_API_KEY` দিন।
+2. keystore বানান (KEYSTORE_GUIDE.md) এবং GitHub -> Settings -> Secrets-এ `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` দিন (Actions তখন signed .aab বানাবে)।
+3. Google Play Developer account ($25), closed testing-এ ১২+ টেস্টার (১৪ দিন), privacy policy URL (GitHub Pages)।
+4. Firebase প্রজেক্ট (push লাগলে) — না হলেও অ্যাপ চলে।
