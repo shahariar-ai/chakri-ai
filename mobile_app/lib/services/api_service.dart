@@ -355,4 +355,39 @@ class ApiService {
       }),
     );
   }
+
+  // ---------- বিশ্বস্ত চাকরি কো-পাইলট (shield / eligibility / overseas) ----------
+
+  Future<Map<String, dynamic>> _postJson(String path, Map<String, dynamic> body, String errorMsg) async {
+    final response = await _post(
+      Uri.parse("$baseUrl$path"),
+      headers: {"Content-Type": "application/json; charset=UTF-8"},
+      body: jsonEncode(body),
+    );
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode == 200 && decoded is Map<String, dynamic>) return decoded;
+    final detail = decoded is Map ? decoded['detail'] : null;
+    throw Exception(detail is String ? detail : errorMsg);
+  }
+
+  Future<Map<String, dynamic>> shieldAnalyze(String text, {String? sourceUrl}) =>
+      _postJson("/api/shield/analyze", {"text": text, if (sourceUrl != null && sourceUrl.isNotEmpty) "source_url": sourceUrl},
+          "যাচাই করতে সমস্যা হয়েছে");
+
+  Future<Map<String, dynamic>> eligibilityCheck(Map<String, dynamic> profile, Map<String, dynamic> conditions) =>
+      _postJson("/api/eligibility/check", {"profile": profile, "conditions": conditions}, "যোগ্যতা যাচাই করতে সমস্যা হয়েছে");
+
+  Future<Map<String, dynamic>> eligibilityExtract(String circularText) =>
+      _postJson("/api/eligibility/extract", {"text": circularText}, "সার্কুলার থেকে শর্ত বের করা যায়নি");
+
+  Future<Map<String, dynamic>> overseasCheck({String? agencyName, String? rlNumber, String? text, String? country}) =>
+      _postJson(
+          "/api/overseas/check",
+          {
+            if (agencyName != null && agencyName.isNotEmpty) "agency_name": agencyName,
+            if (rlNumber != null && rlNumber.isNotEmpty) "rl_number": rlNumber,
+            if (text != null && text.isNotEmpty) "text": text,
+            if (country != null && country.isNotEmpty) "country": country,
+          },
+          "যাচাই করতে সমস্যা হয়েছে");
 }

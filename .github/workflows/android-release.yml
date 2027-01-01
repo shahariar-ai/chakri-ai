@@ -1,0 +1,60 @@
+name: Android release build
+# হাতে চালান: GitHub -> Actions -> "Android release build" -> Run workflow
+# বিল্ড GitHub-এর সার্ভারে হয়, আপনার ল্যাপটপে নয়।
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "লাইভ backend URL (https://...)"
+        required: true
+        default: "https://chakri-ai-backend.onrender.com"
+      payments_enabled:
+        description: "PAYMENTS_ENABLED (প্রথম Play রিলিজে false রাখুন)"
+        required: true
+        default: "false"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Release keystore (Secrets থাকলে)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/upload.jks
+            printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=upload.jks\n' \
+              "$KEYSTORE_PASSWORD" "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" "${KEY_ALIAS:-upload}" > android/key.properties
+            echo "SIGNED=true" >> "$GITHUB_ENV"
+          else
+            echo "::warning::KEYSTORE_BASE64 secret নেই — debug key-তে sign হবে (Play Store-এ আপলোডযোগ্য নয়)"
+          fi
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build AAB + APK
+        run: |
+          flutter build appbundle --release --dart-define=API_BASE_URL=${{ inputs.api_base_url }} --dart-define=PAYMENTS_ENABLED=${{ inputs.payments_enabled }}
+          flutter build apk --release --dart-define=API_BASE_URL=${{ inputs.api_base_url }} --dart-define=PAYMENTS_ENABLED=${{ inputs.payments_enabled }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chakri-ai-release
+          path: |
+            mobile_app/build/app/outputs/bundle/release/app-release.aab
+            mobile_app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14

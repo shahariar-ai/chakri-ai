@@ -23,7 +23,7 @@ import anthropic
 
 from pdf_export import text_to_pdf
 from rate_limit import RateLimitMiddleware
-from routers import circulars, questions, notifications, admin, interview, payments, job_match
+from routers import circulars, questions, notifications, admin, interview, payments, job_match, trust
 
 load_dotenv()
 
@@ -58,6 +58,7 @@ app.include_router(admin.router)
 app.include_router(interview.router)
 app.include_router(payments.router)
 app.include_router(job_match.router)
+app.include_router(trust.router)
 
 client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 

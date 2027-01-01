@@ -13,6 +13,8 @@ import 'package:chakri_ai/screens/home_screen.dart';
 import 'package:chakri_ai/screens/mock_interview_screen.dart';
 import 'package:chakri_ai/screens/premium_screen.dart';
 import 'package:chakri_ai/screens/job_match_screen.dart';
+import 'package:chakri_ai/screens/trust/shield_screen.dart';
+import 'package:chakri_ai/screens/trust/overseas_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:chakri_ai/screens/question_list_screen.dart';
 import 'package:chakri_ai/screens/study_material_detail_screen.dart';
@@ -49,6 +51,7 @@ final _listScrollable =
 void main() {
   testWidgets('হোম স্ক্রিনে কভার লেটার এখন চালু (শীঘ্রই আসছে নয়)', (tester) async {
     await tester.pumpWidget(_wrap(const HomeScreen()));
+    await tester.ensureVisible(find.text('কভার লেটার জেনারেটর'));
     await tester.tap(find.text('কভার লেটার জেনারেটর'));
     await tester.pumpAndSettle();
     expect(find.byType(CoverLetterScreen), findsOneWidget);
@@ -491,5 +494,59 @@ void main() {
     expect(sentText, 'রাকিব হাসান\nসারসংক্ষেপ');
     expect(find.text('PDF তৈরি করতে সমস্যা হয়েছে (500)'), findsOneWidget);
     expect(find.text('PDF হিসেবে ডাউনলোড করুন'), findsOneWidget);
+  });
+  _trustTests();
+}
+
+// ---------- বিশ্বস্ত কো-পাইলট স্ক্রিন ----------
+void _trustTests() {
+  testWidgets('চাকরি যাচাই: ফলাফল ও লাল পতাকা দেখায়', (tester) async {
+    final client = MockClient((req) async {
+      expect(req.url.path, '/api/shield/analyze');
+      return _json({
+        'risk_score': 70,
+        'verdict': 'high_risk',
+        'verdict_label': 'উচ্চ ঝুঁকি — যাচাই করুন',
+        'flags': [
+          {'id': 'advance_fee', 'level': 'high', 'weight': 40, 'message': 'আগাম টাকা চাওয়া হয়েছে', 'evidence': 'আবেদন ফি'}
+        ],
+        'verify_steps': [
+          {'text': 'অফিসিয়াল সাইট দেখুন', 'link': null}
+        ],
+        'disclaimer': 'স্বয়ংক্রিয় অনুমান',
+      });
+    });
+    await http.runWithClient(() async {
+      await tester.pumpWidget(_wrap(const ShieldScreen()));
+      await tester.enterText(find.byType(TextField).first, 'আবেদন ফি ৫০০ টাকা বিকাশে পাঠান');
+      await tester.tap(find.text('যাচাই করুন'));
+      await tester.pumpAndSettle();
+    }, () => client);
+    expect(find.text('উচ্চ ঝুঁকি — যাচাই করুন'), findsOneWidget);
+    expect(find.text('আগাম টাকা চাওয়া হয়েছে'), findsOneWidget);
+  });
+
+  testWidgets('বিদেশে চাকরি চেক: লাইসেন্স যাচাইয়ের বোতাম আসে', (tester) async {
+    final client = MockClient((req) async {
+      expect(req.url.path, '/api/overseas/check');
+      return _json({
+        'risk_score': 35,
+        'verdict': 'caution',
+        'verdict_label': 'সতর্ক থাকুন',
+        'flags': [],
+        'verify_link': 'https://oep.gov.bd/agencies',
+        'verify_note': 'নিজে মিলিয়ে নিন',
+        'checklist': ['রসিদ নিন'],
+        'disclaimer': 'স্বয়ংক্রিয়',
+      });
+    });
+    await http.runWithClient(() async {
+      await tester.pumpWidget(_wrap(const OverseasScreen()));
+      await tester.tap(find.text('যাচাই করুন'));
+      await tester.pumpAndSettle();
+    }, () => client);
+    expect(find.text('সতর্ক থাকুন'), findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('oep.gov.bd'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.textContaining('oep.gov.bd'), findsOneWidget);
   });
 }

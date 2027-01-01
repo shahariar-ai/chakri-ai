@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/interview_models.dart';
 import '../services/api_service.dart';
+import '../services/voice_input.dart';
 
 /// AI মক ইন্টারভিউ কোচ।
 /// ধাপ: সেটআপ ফর্ম -> একটা একটা করে প্রশ্ন ও উত্তর (প্রতি উত্তরে ফিডব্যাক) -> সামগ্রিক সারাংশ।
@@ -18,6 +19,8 @@ class _MockInterviewScreenState extends State<MockInterviewScreen> {
   final _backgroundController = TextEditingController();
   final _answerController = TextEditingController();
   final _scrollController = ScrollController();
+  final _voice = VoiceInput();
+  bool _listening = false;
 
   String _interviewType = "private";
   String _language = "bn";
@@ -132,6 +135,31 @@ class _MockInterviewScreenState extends State<MockInterviewScreen> {
       _summary = null;
       _answerController.clear();
     });
+  }
+
+
+  Future<void> _toggleMic() async {
+    if (_listening) {
+      await _voice.stop();
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
+    final ok = await _voice.start(
+      localeId: _language == "bn" ? "bn_BD" : "en_US",
+      onText: (t) {
+        if (mounted) setState(() => _answerController.text = t);
+      },
+      onDone: () {
+        if (mounted) setState(() => _listening = false);
+      },
+    );
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text("ভয়েস ইনপুট চালু করা যায়নি। মাইক্রোফোনের অনুমতি দিন, অথবা লিখে উত্তর দিন।")));
+    } else {
+      setState(() => _listening = true);
+    }
   }
 
   @override
@@ -302,6 +330,12 @@ class _MockInterviewScreenState extends State<MockInterviewScreen> {
               ),
             ),
             const SizedBox(width: 8),
+            IconButton.outlined(
+              tooltip: _listening ? "থামান" : "বলে উত্তর দিন",
+              onPressed: _loading ? null : _toggleMic,
+              icon: Icon(_listening ? Icons.stop_circle_rounded : Icons.mic_rounded, color: _listening ? Colors.red : null),
+            ),
+            const SizedBox(width: 4),
             IconButton.filled(
               tooltip: "উত্তর পাঠান",
               onPressed: _loading ? null : _submitAnswer,

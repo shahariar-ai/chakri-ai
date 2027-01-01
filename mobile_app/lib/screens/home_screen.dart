@@ -7,6 +7,9 @@ import 'mock_interview_screen.dart';
 import 'premium_screen.dart';
 import '../config/app_config.dart';
 import 'job_match_screen.dart';
+import 'trust/shield_screen.dart';
+import 'trust/eligibility_screen.dart';
+import 'trust/overseas_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -119,7 +122,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      "আপনার AI ক্যারিয়ার সহায়ক",
+                      "আবেদনের আগে যাচাই, টাকা দেওয়ার আগে নিশ্চিত",
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: Colors.black54,
                       ),
@@ -128,6 +131,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
+            SliverToBoxAdapter(child: _TrustHero()),
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               sliver: SliverList(
@@ -242,4 +246,68 @@ class _FeatureCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// বিশ্বস্ত কো-পাইলটের তিনটা মূল টুল — হোমের শীর্ষে উজ্জ্বল কার্ড
+class _TrustHero extends StatelessWidget {
+  const _TrustHero();
+
+  @override
+  Widget build(BuildContext context) {
+    final tiles = [
+      _HeroTile('চাকরি যাচাই', 'প্রতারণার লক্ষণ ধরুন', Icons.shield_rounded, const [Color(0xFFFF512F), Color(0xFFDD2476)],
+          (ctx) => Navigator.push(ctx, MaterialPageRoute(builder: (_) => const ShieldScreen()))),
+      _HeroTile('আমি কি পারি?', 'যোগ্যতা ও বয়সের হিসাব', Icons.fact_check_rounded, const [Color(0xFF7F00FF), Color(0xFF4F46E5)],
+          (ctx) => Navigator.push(ctx, MaterialPageRoute(builder: (_) => const EligibilityScreen()))),
+      _HeroTile('বিদেশে চাকরি', 'এজেন্সি সেফটি চেক', Icons.flight_takeoff_rounded, const [Color(0xFF00B4DB), Color(0xFF0083B0)],
+          (ctx) => Navigator.push(ctx, MaterialPageRoute(builder: (_) => const OverseasScreen()))),
+    ];
+    return SizedBox(
+      height: 132,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        itemCount: tiles.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        itemBuilder: (context, i) {
+          final t = tiles[i];
+          return GestureDetector(
+            onTap: () => t.onTap(context),
+            child: Container(
+              width: 168,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: t.colors, begin: Alignment.topLeft, end: Alignment.bottomRight),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [BoxShadow(color: t.colors.last.withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 8))],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Icon(t.icon, color: Colors.white, size: 34),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(t.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                      Text(t.subtitle, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _HeroTile {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final List<Color> colors;
+  final void Function(BuildContext) onTap;
+  _HeroTile(this.title, this.subtitle, this.icon, this.colors, this.onTap);
 }
