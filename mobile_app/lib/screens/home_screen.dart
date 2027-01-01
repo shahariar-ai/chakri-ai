@@ -263,7 +263,7 @@ class _TrustHero extends StatelessWidget {
           (ctx) => Navigator.push(ctx, MaterialPageRoute(builder: (_) => const OverseasScreen()))),
     ];
     return SizedBox(
-      height: 132,
+      height: 160,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -289,8 +289,8 @@ class _TrustHero extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(t.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-                      Text(t.subtitle, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                      Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                      Text(t.subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
                     ],
                   ),
                 ],
