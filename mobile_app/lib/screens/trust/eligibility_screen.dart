@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../services/api_service.dart';
-import 'trust_widgets.dart';
 
 /// যোগ্যতা ইঞ্জিন: প্রোফাইল একবার দিন (ফোনে সেভ থাকে), সার্কুলারের লেখা দিলে শর্ত পড়ে বলে দেয় আবেদন করা যাবে কিনা।
 class EligibilityScreen extends StatefulWidget {

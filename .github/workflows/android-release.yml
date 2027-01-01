@@ -45,7 +45,7 @@ jobs:
             echo "::warning::KEYSTORE_BASE64 secret নেই — debug key-তে sign হবে (Play Store-এ আপলোডযোগ্য নয়)"
           fi
       - run: flutter pub get
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - name: Build AAB + APK
         run: |

@@ -22,9 +22,8 @@ class VoiceInput {
       }
       if (!_ready) return false;
       await _stt.listen(
-        localeId: localeId,
         onResult: (r) => onText(r.recognizedWords),
-        listenOptions: SpeechListenOptions(partialResults: true, listenMode: ListenMode.dictation),
+        listenOptions: SpeechListenOptions(partialResults: true, listenMode: ListenMode.dictation, localeId: localeId),
       );
       return true;
     } catch (_) {
